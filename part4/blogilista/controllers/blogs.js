@@ -1,36 +1,75 @@
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
+const { userExtractor } = require('../utils/middleware')
 
-blogsRouter.get('/', (request, response) => {
-  Blog.find({}).then(blogs => {
+blogsRouter.get('/', async (request, response) => {
+  const blogs = await Blog.find({}).populate('user', { username: 1, name: 1 })
+  if (blogs) {
     response.json(blogs)
-  })
+  } else {
+    response.status(404).end()
+  }
 })
 
-blogsRouter.get('/:id', (request, response) => {
-  Blog.findById(request.params.id).then(blog => {
+blogsRouter.get('/:id', async (request, response) => {
+  const blog =  await Blog.findById(request.params.id).populate('user', { username: 1, name: 1 })
+  if (blog) {
     response.json(blog)
-  })
+  } else {
+    response.status(404).end()
+  }
 })
 
-blogsRouter.post('/', (request, response) => {
+blogsRouter.post('/', userExtractor, async (request, response) => {
   const body = request.body
+  const user = request.user
 
   const newBlog = new Blog({
     title: body.title,
     author: body.author,
     url: body.url,
-    likes: body.likes
+    user: user._id,
+    likes: body.likes || 0
   })
 
-  newBlog.save().then((newblog) => {
-    response.json(newblog)
-  })
-  .catch(error => next(error))
+  const savedBlog = await newBlog.save()
+  user.blogs = user.blogs.concat(savedBlog._id)
+  await user.save()
+
+  response.status(201).json(savedBlog)
 })
 
-//put
-//delete
+blogsRouter.delete('/:id', userExtractor, async (request, response) => {
+  const user = request.user
+  const blog = await Blog.findById(request.params.id)
 
-// loput endpointit
+  if (!blog) {
+    response.status(404).end()
+  }
+
+  if ( blog.user.toString() === user._id.toString()) {
+    await Blog.findByIdAndDelete(blog._id)
+
+    user.blogs = user.blogs.filter(b => b.toString() !== request.params.id)
+    await user.save()
+
+    response.status(204).end()
+  } else {
+    return response.status(401).json({ error: 'only the creator can delete this blog' })
+  }
+})
+
+blogsRouter.patch('/:id', async (request, response) => {
+  const blogId = request.params.id
+  const updateBlog = request.body
+
+  const updatedblog = await Blog.findByIdAndUpdate(blogId, updateBlog, { returnDocument: 'after', runValidators: true })
+
+  if(updatedblog) {
+    response.json(updatedblog)
+  } else {
+    response.status(404).end()
+  }
+})
+
 module.exports = blogsRouter

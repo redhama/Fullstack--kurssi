@@ -1,12 +1,16 @@
 const mongoose = require('mongoose')
 
 const blogSchema = mongoose.Schema({
-  title: String,
-  author: String,
+  title: { type: String, required: true },
+  author: { type: String, required: true },
   url: String,
+  user:
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   likes: Number,
 })
-
 
 blogSchema.set('toJson', {
   transform: (document, returnedObject) => {
@@ -15,6 +19,5 @@ blogSchema.set('toJson', {
     delete returnedObject.__v
   }
 })
-// loput validaatiot
 
-module.exports = mongoose.model("Blog", blogSchema)
+module.exports = mongoose.model('Blog', blogSchema)

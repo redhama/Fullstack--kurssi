@@ -3,6 +3,7 @@ const assert = require('node:assert')
 const listHelper = require('../utils/list_helper')
 const testingBlogs = require('./bloglistfortesting')
 
+
 test('dummy returns one', () => {
   const blogs = []
 
@@ -22,7 +23,7 @@ describe('total likes', () => {
     const result = listHelper.totalLikes(bigList)
     assert.strictEqual(result, 36)
   })
-  
+
   test('when list has only one blog equals the likes of that', () => {
     const listWithOneBlog = [
       testingBlogs[1]
