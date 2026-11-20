@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -6,26 +6,25 @@ import Blog from './components/Blog'
 import Notification from './components/Notification'
 import LoginForm from './components/Login'
 import NewBlog from './components/NewBlog'
+import Toggleable from './components/Toggleable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [user, setUser] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+  const [notificationMessage, setNotificationMessage] = useState(null)
   const [notificationColor, setNotificationColor] = useState('green')
+  const newBlogRef = useRef()
 
   useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs( blogs )
-    )  
+    const fetchBlogs = async () => {
+      const fetchedBlogs = await blogService.getAll()
+      handleBlogSort(fetchedBlogs)
+    }
+    fetchBlogs()
   }, [])
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedNoteappUser')
+    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
     if (loggedUserJSON) {
       const user = JSON.parse(loggedUserJSON)
       setUser(user)
@@ -33,81 +32,97 @@ const App = () => {
     }
   }, [])
 
-  const handleLogin = async (event) => {
-    event.preventDefault()
-    
+  const handleNotificationMessage = (message, color) => {
+    setNotificationColor(`${color}`)
+    setNotificationMessage(`${message}`)
+    setTimeout(() => {
+      setNotificationMessage(null)
+    }, 5000)
+  }
+  const handleLogin = async (loginInfo) => {
     try {
-      const user = await loginService.login({ username, password })
+      const user = await loginService.login(loginInfo)
       window.localStorage.setItem(
-        'loggedNoteappUser', JSON.stringify(user)
+        'loggedBlogappUser', JSON.stringify(user)
       )
       blogService.setToken(user.token)
       setUser(user)
-      setUsername('')
-      setPassword('')
     } catch {
-      setNotificationColor('red')
-      setErrorMessage('wrong username or password')
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      handleNotificationMessage('wrong username or password', 'red')
     }
   }
 
   const handleLogout = () => {
-    window.localStorage.removeItem('loggedNoteappUser')
+    window.localStorage.removeItem('loggedBlogappUser')
     setUser(null)
   }
 
-  const handleCreateBlog = async () => {
-    event.preventDefault()
+  const handleCreateBlog = async blogObject => {
     try{
-      const returnedBlog = await blogService.create({ title, author, url })
+      newBlogRef.current.toggleVisibility()
+      const returnedBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(returnedBlog))
-      setTitle('')
-      setAuthor('')
-      setUrl('')
-      setNotificationColor('green')
-      setErrorMessage(`${returnedBlog.title} by ${returnedBlog.author} added`)
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      handleNotificationMessage(`${returnedBlog.title} by ${returnedBlog.author} added`, 'green')
     } catch (e) {
-      setNotificationColor('red')
-      setErrorMessage(`Failed to add: ${e}`)
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      handleNotificationMessage(`Failed to add: ${e}`, 'red')
     }
   }
-  const loginObject = { handleLogin, username, setUsername, password, setPassword}
-  const blogObject = { handleCreateBlog, title, setTitle, author, setAuthor, url, setUrl}
+
+  const handleLiking = async blog => {
+
+    const updatedBlog = await blogService.patch(blog)
+    const updatedBlogs = blogs.map(blog => blog.id === updatedBlog.id ? { ...updatedBlog } : blog)
+    console.log(updatedBlog)
+    handleBlogSort(updatedBlogs)
+  }
+
+  const handleBlogSort = (updatedBlogs) => {
+    const sortedBlogs = [...updatedBlogs].sort((a, b) => b.likes - a.likes)
+    setBlogs(sortedBlogs)
+  }
+
+  const handleDeletion = async (deletedBlog) => { // 401 Unauthorized
+    try{
+      await blogService.remove(deletedBlog.id)
+      const updatedBlogs = blogs.filter(blog => blog.id !== deletedBlog.id)
+      setBlogs(updatedBlogs)
+      handleNotificationMessage('Succesful deletion', 'green')
+    } catch(e) {
+      handleNotificationMessage(`Failed deletion: ${e}`, 'red')
+    }
+  }
+
   if (user === null) {
     return (
       <div>
         <h2>Log in to application</h2>
-        <Notification message={errorMessage} notificationColor={notificationColor}></Notification>
-        <LoginForm {...loginObject}></LoginForm>
+        <Notification message={notificationMessage} notificationColor={notificationColor}></Notification>
+        <Toggleable buttonLabel="User login">
+          <LoginForm handleLogin={handleLogin}/>
+        </Toggleable>
       </div>
     )
   } else {
-  return (
-    <div>
-      <h2>blogs</h2>
-      <Notification message={errorMessage} notificationColor={notificationColor}></Notification>
+    return (
       <div>
+        <h2>blogs</h2>
+        <Notification message={notificationMessage} notificationColor={notificationColor}></Notification>
+        <div>
           <p>{user.name} logged in</p>
-        <button onClick={handleLogout}>
-          logout
-        </button>
+          <button onClick={handleLogout}>
+            logout
+          </button>
+        </div>
+        <Toggleable buttonLabel="create new blog" ref={newBlogRef}>
+          <NewBlog createBlog={handleCreateBlog}/>
+        </Toggleable>
+        {blogs.map(blog =>
+          <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} />
+        )}
       </div>
-      <NewBlog {...blogObject}></NewBlog>
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
-      )}
-    </div>
-  )
+    )
+  }
 }
-}
+
 
 export default App

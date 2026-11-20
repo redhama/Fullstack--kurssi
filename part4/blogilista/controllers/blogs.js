@@ -28,12 +28,12 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
     title: body.title,
     author: body.author,
     url: body.url,
-    user: user._id,
+    user: user.id,
     likes: body.likes || 0
   })
 
   const savedBlog = await newBlog.save()
-  user.blogs = user.blogs.concat(savedBlog._id)
+  user.blogs = user.blogs.concat(savedBlog.id)
   await user.save()
 
   response.status(201).json(savedBlog)
@@ -47,8 +47,8 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
     response.status(404).end()
   }
 
-  if ( blog.user.toString() === user._id.toString()) {
-    await Blog.findByIdAndDelete(blog._id)
+  if ( blog.user.toString() === user.id.toString()) {
+    await Blog.findByIdAndDelete(blog.id)
 
     user.blogs = user.blogs.filter(b => b.toString() !== request.params.id)
     await user.save()
@@ -61,9 +61,9 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
 
 blogsRouter.patch('/:id', async (request, response) => {
   const blogId = request.params.id
-  const updateBlog = request.body
+  const { likes } = request.body
 
-  const updatedblog = await Blog.findByIdAndUpdate(blogId, updateBlog, { returnDocument: 'after', runValidators: true })
+  const updatedblog = await Blog.findByIdAndUpdate(blogId, { likes }, { returnDocument: 'after', runValidators: true }).populate('user', { username: 1, name: 1 })
 
   if(updatedblog) {
     response.json(updatedblog)

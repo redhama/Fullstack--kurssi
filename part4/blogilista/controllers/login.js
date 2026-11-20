@@ -18,7 +18,7 @@ loginRouter.post('/', async (request, response) => {
 
   const userForToken = {
     username: user.username,
-    id: user._id
+    id: user.id
   }
 
   const token = jwt.sign(userForToken, process.env.SECRET)

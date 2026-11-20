@@ -27,7 +27,7 @@ describe('Blog API testing', () => {
 
     const blogsWithUser = helper.initialBlogs.map(blog => ({
       ...blog,
-      user: savedUser._id
+      user: savedUser.id
     }))
     await Blog.insertMany(blogsWithUser)
 
@@ -52,11 +52,11 @@ describe('Blog API testing', () => {
       assert.strictEqual(response.body.length, helper.initialBlogs.length)
     })
 
-    test('All blog objects should have "_id" attribute', async() => {
+    test('All blog objects should have "id" attribute', async() => {
       const response = await api.get('/api/blogs')
 
       response.body.forEach((blog) => {
-        assert.strictEqual(Object.hasOwn(blog, '_id'), true)
+        assert.strictEqual(Object.hasOwn(blog, 'id'), true)
       })
     })
 
@@ -130,7 +130,7 @@ describe('Blog API testing', () => {
 
     test('Should return 204 No Content on successful deletion', async () => {
       const blogsAtStart = await helper.blogsInDb()
-      const blogToDelete = blogsAtStart[0]._id.toString()
+      const blogToDelete = blogsAtStart[0].id.toString()
 
       await api
         .delete(`/api/blogs/${blogToDelete}`)
@@ -143,7 +143,7 @@ describe('Blog API testing', () => {
 
     test('Blog list should be 5 instead of 6', async () => {
       const blogsAtStart = await helper.blogsInDb()
-      const blogToDelete = blogsAtStart[0]._id.toString()
+      const blogToDelete = blogsAtStart[0].id.toString()
 
       await api
         .delete(`/api/blogs/${blogToDelete}`)
