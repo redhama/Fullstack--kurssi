@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Blog = ({ blog, handleLiking, handleDeletion }) => {
+const Blog = ({ blog, handleLiking, handleDeletion, loggedInUser }) => {
   const blogStyle = {
     paddingTop: 10,
     paddingLeft: 2,
@@ -43,8 +43,10 @@ const Blog = ({ blog, handleLiking, handleDeletion }) => {
         {blog.title} {blog.author} <button onClick={toggleVisibility}>hide</button> <br/>
         <a href={blog.url} target={'_blank'}>{blog.url}</a> <br/>
         likes: {likes} <button onClick={handleLikeButton}>like</button> <br/>
-        {blog.user?.name} <br/>
-        <button onClick={handleDeleteButton}>remove</button>
+        {blog.user.name} <br/>
+        {blog.user.username === loggedInUser.username && (
+          <button onClick={handleDeleteButton}>remove</button>
+        )}
       </div>
     </div>
   )

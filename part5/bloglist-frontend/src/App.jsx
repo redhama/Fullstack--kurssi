@@ -10,7 +10,7 @@ import Toggleable from './components/Toggleable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(null) // Tähän haluan verrata onko käyttäjä kirjautunut sisälle
   const [notificationMessage, setNotificationMessage] = useState(null)
   const [notificationColor, setNotificationColor] = useState('green')
   const newBlogRef = useRef()
@@ -117,12 +117,11 @@ const App = () => {
           <NewBlog createBlog={handleCreateBlog}/>
         </Toggleable>
         {blogs.map(blog =>
-          <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} />
+          <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} loggedInUser={user}/>
         )}
       </div>
     )
   }
 }
-
 
 export default App
