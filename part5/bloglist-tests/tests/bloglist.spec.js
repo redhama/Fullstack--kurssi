@@ -67,7 +67,7 @@ describe('Bloglist app', () => {
         await expect(page.getByText('Testi 1').first()).not.toBeVisible()
       })
 
-      test('only the blog creator can see the blog delete button', async({ request, page }) => {  // Tee uusiksi, vain omistajan pitäisi nähdä Delete nappula
+      test('only the blog creator can see the blog delete button', async({ request, page }) => {
         await request.post('/api/users', {
           data: {
             name: 'Toinen user',
@@ -84,21 +84,27 @@ describe('Bloglist app', () => {
       })      
     })
 
-    test.only('blogs are listed by the most likes', async({ page }) => {  // Lisää uusi ominaisuus Frontendin puolelle, kysymys kuuluu: milloin päivitetään? 
+    test('blogs are listed by the most likes', async({ page }) => {
       await createNewBlog(page, '1 Blog', '1 Author', 'www.1Author.com')
-      await page.getByRole('button', { name: 'show' }).nth(0).click()
-      await page.getByRole('button', { name: 'like' }).nth(0).click()
-      await expect(page.getByText('1 Blog').nth(0)).toBeVisible()
-
       await createNewBlog(page, '2 Blog', '2 Author', 'www.2Author.com')
-      await page.getByRole('button', { name: 'show' }).nth(0).click()
-      await page.getByRole('button', { name: 'like' }).nth(0).click()
-      await page.getByRole('button', { name: 'like' }).nth(0).click()
-      await expect(page.getByText('2 Blog').nth(0)).toBeVisible()
 
+      const firstBlog = page.getByText('1 Blog 1 Author')
+      const secondBlog = page.getByText('2 Blog 2 Author')
 
-      // Tee 5 blogia
-      // Joko testaan teon jälkeen tai tekojen välissä onko oletettu järjestys oikea
+      await firstBlog.getByRole('button', { name: 'show' }).click()
+      await secondBlog.getByRole('button', { name: 'show' }).click()
+
+      await firstBlog.getByRole('button', { name: 'like' }).click()
+      expect(firstBlog.getByText('likes: 1')).toBeVisible()
+
+      await secondBlog.getByRole('button', { name: 'like' }).click()
+      expect(secondBlog.getByText('likes: 1')).toBeVisible()
+      await secondBlog.getByRole('button', { name: 'like' }).click()
+      expect(secondBlog.getByText('likes: 2')).toBeVisible()
+
+      const blogs = page.getByTestId('blog')
+      await expect(blogs.first()).toContainText('2 Blog 2 Author')
+      await expect(blogs.last()).toContainText('1 Blog 1 Author')
     })
   })
 })

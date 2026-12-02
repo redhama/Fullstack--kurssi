@@ -116,9 +116,11 @@ const App = () => {
         <Toggleable buttonLabel="create new blog" ref={newBlogRef}>
           <NewBlog createBlog={handleCreateBlog}/>
         </Toggleable>
-        {blogs.map(blog =>
-          <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} loggedInUser={user}/>
-        )}
+        <div data-testid="blog">
+          {blogs.map(blog =>
+            <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} loggedInUser={user}/>
+          )}
+        </div>
       </div>
     )
   }
