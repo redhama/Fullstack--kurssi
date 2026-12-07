@@ -10,7 +10,7 @@ import Toggleable from './components/Toggleable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [user, setUser] = useState(null) // Tähän haluan verrata onko käyttäjä kirjautunut sisälle
+  const [user, setUser] = useState(null)
   const [notificationMessage, setNotificationMessage] = useState(null)
   const [notificationColor, setNotificationColor] = useState('green')
   const newBlogRef = useRef()
@@ -81,7 +81,7 @@ const App = () => {
     setBlogs(sortedBlogs)
   }
 
-  const handleDeletion = async (deletedBlog) => { // 401 Unauthorized
+  const handleDeletion = async (deletedBlog) => {
     try{
       await blogService.remove(deletedBlog.id)
       const updatedBlogs = blogs.filter(blog => blog.id !== deletedBlog.id)
