@@ -4,7 +4,7 @@ import loginService from './services/login'
 
 import Blog from './components/Blog'
 import Notification from './components/Notification'
-import LoginForm from './components/Login'
+import LoginScreen from './components/LoginScreen'
 import NewBlog from './components/NewBlog'
 import Toggleable from './components/Toggleable'
 
@@ -92,39 +92,54 @@ const App = () => {
     }
   }
 
-  const LoginScreen = ({ notificationMessage, notificationColor, handleLogin }) => (
+  const Blogs = ({
+    blogs,
+    user,
+    notificationMessage,
+    notificationColor,
+    handleLogout,
+    newBlogRef,
+    handleCreateBlog,
+    handleLiking,
+    handleDeletion
+  }) => (
     <div>
-      <h2>Log in to application</h2>
+      <h2>blogs</h2>
       <Notification message={notificationMessage} notificationColor={notificationColor}></Notification>
-      <Toggleable buttonLabel="User login">
-        <LoginForm handleLogin={handleLogin}/>
+      <div>
+        <p>{user.name} logged in</p>
+        <button onClick={handleLogout}>
+          logout
+        </button>
+      </div>
+      <Toggleable buttonLabel="create new blog" ref={newBlogRef}>
+        <NewBlog createBlog={handleCreateBlog}/>
       </Toggleable>
+      <div data-testid="blog">
+        {blogs.map(blog =>
+          <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} loggedInUser={user}/>
+        )}
+      </div>
     </div>
   )
+
   if (user === null) {
     return (
       <LoginScreen notificationMessage={notificationMessage} notificationColor={notificationColor} handleLogin={handleLogin}/>
     )
   } else {
     return (
-      <div>
-        <h2>blogs</h2>
-        <Notification message={notificationMessage} notificationColor={notificationColor}></Notification>
-        <div>
-          <p>{user.name} logged in</p>
-          <button onClick={handleLogout}>
-            logout
-          </button>
-        </div>
-        <Toggleable buttonLabel="create new blog" ref={newBlogRef}>
-          <NewBlog createBlog={handleCreateBlog}/>
-        </Toggleable>
-        <div data-testid="blog">
-          {blogs.map(blog =>
-            <Blog key={blog.id} blog={blog} handleLiking={handleLiking} handleDeletion={handleDeletion} loggedInUser={user}/>
-          )}
-        </div>
-      </div>
+      <Blogs
+        blogs={blogs}
+        user={user}
+        notificationMessage={notificationMessage}
+        notificationColor={notificationColor}
+        handleLogout={handleLogout}
+        newBlogRef={newBlogRef}
+        handleCreateBlog={handleCreateBlog}
+        handleLiking={handleLiking}
+        handleDeletion={handleDeletion}
+      />
     )
   }
 }
