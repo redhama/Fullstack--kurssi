@@ -8,6 +8,11 @@ import LoginScreen from './components/LoginScreen'
 import NewBlog from './components/NewBlog'
 import Toggleable from './components/Toggleable'
 
+import {
+  BrowserRouter as Router,
+  Routes, Route, Link
+} from 'react-router-dom'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
@@ -92,6 +97,9 @@ const App = () => {
     }
   }
 
+  const padding = {  // Temp
+    padding: 5
+  }
   const Blogs = ({
     blogs,
     user,
@@ -129,17 +137,31 @@ const App = () => {
     )
   } else {
     return (
-      <Blogs
-        blogs={blogs}
-        user={user}
-        notificationMessage={notificationMessage}
-        notificationColor={notificationColor}
-        handleLogout={handleLogout}
-        newBlogRef={newBlogRef}
-        handleCreateBlog={handleCreateBlog}
-        handleLiking={handleLiking}
-        handleDeletion={handleDeletion}
-      />
+      <Router>
+        <div>
+          <Link style={padding} to="/">home</Link>
+          <Link style={padding} to="/login">login</Link>
+        </div>
+        <Routes>
+          <Route path="/" element=
+            {
+              <Blogs
+                blogs={blogs}
+                user={user}
+                notificationMessage={notificationMessage}
+                notificationColor={notificationColor}
+                handleLogout={handleLogout}
+                newBlogRef={newBlogRef}
+                handleCreateBlog={handleCreateBlog}
+                handleLiking={handleLiking}
+                handleDeletion={handleDeletion}
+              />
+            }/>
+          <Route path="/login" element={
+            <LoginScreen notificationMessage={notificationMessage} notificationColor={notificationColor} handleLogin={handleLogin}/>
+          }/>
+        </Routes>
+      </Router>
     )
   }
 }
